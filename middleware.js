@@ -14,8 +14,13 @@ const COOKIE_NAME = "snm_admin_session";
 export function middleware(request) {
   const { pathname } = request.nextUrl;
 
-  // The login pages must always be reachable.
-  if (pathname === "/admin/login" || pathname === "/api/attendance/gp/login" || pathname === "/api/attendance/bal/login") {
+  // The login pages/endpoints must always be reachable.
+  if (
+    pathname === "/admin/login" ||
+    pathname === "/api/attendance/gp/login" ||
+    pathname === "/api/attendance/bal/login" ||
+    /^\/api\/attendance\/event\/[^/]+\/login$/.test(pathname)
+  ) {
     return NextResponse.next();
   }
 

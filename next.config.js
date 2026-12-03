@@ -35,6 +35,8 @@ const nextConfig = {
       { source: "/gp-attendance", destination: "/gp-attendance.html" },
       { source: "/gp", destination: "/gp-attendance.html" },
       { source: "/gp/attendance", destination: "/gp-attendance.html" },
+      // Event attendance: short /a/<slug> alias for /attendance/<slug>.
+      { source: "/a/:slug", destination: "/attendance/:slug" },
     ];
   },
   async headers() {

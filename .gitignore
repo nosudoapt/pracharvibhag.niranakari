@@ -6,3 +6,5 @@ node_modules/
 *.log
 vercel.json
 parsecheck.mjs
+# Event attendance imports contain personal data (names/phones) — never commit.
+scripts/event-attendance/*-roster.json
