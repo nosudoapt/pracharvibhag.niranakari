@@ -15,6 +15,7 @@ import {
   ensureEvent,
   updateEvent,
   importEventRoster,
+  replaceEventRoster,
   upsertEventUser,
 } from "../../lib/event-attendance-db.js";
 import { normalizeSlug, parseUsersEnv, EVENT_ROLES } from "../../lib/event-attendance.js";
@@ -69,6 +70,10 @@ async function main() {
     console.log("  sample:", r.code, "|", r.name, "|", r.phone || "(no phone)", "|", r.zoneNo, r.zoneName);
   }
 
+  if (args.fresh) {
+    console.log("Mode:     FRESH (deletes this event's roster + marks, then imports)");
+  }
+
   if (!args.commit) {
     console.log("\nDRY RUN — nothing written. Re-run with --commit to push to the database.");
     return;
@@ -85,8 +90,11 @@ async function main() {
   await ensureEvent(slug, { title, subtitle, eventDate: eventDate || undefined });
   await updateEvent(slug, { title, subtitle, eventDate: eventDate || undefined });
 
-  const res = await importEventRoster(slug, records);
-  console.log("Inserted new rows:", res.inserted, "of", res.total, "(existing rows untouched)");
+  const res = args.fresh
+    ? await replaceEventRoster(slug, records)
+    : await importEventRoster(slug, records);
+  if (args.fresh) console.log("Replaced with:", res.inserted, "of", res.total, "rows (full refresh)");
+  else console.log("Inserted new rows:", res.inserted, "of", res.total, "(existing rows untouched)");
 
   const usersRaw = args.users || process.env.EVENT_ATTENDANCE_USERS || "";
   const users = parseUsersEnv(usersRaw, []);

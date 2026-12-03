@@ -17,7 +17,7 @@ import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import { fileURLToPath } from "url";
-import { findZoneByNo, getZoneDetails, getSectorDetails } from "../../lib/zones.js";
+import { findZoneByNo, getZoneDetails, getSectorDetails, listAllZones } from "../../lib/zones.js";
 import { makePersonKey, normalizePhone, zoneKeyNorm, shortCode, normalizeSlug } from "../../lib/event-attendance.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -253,13 +253,63 @@ function sectorNumberFrom(raw) {
   return m2 ? m2[1] : "";
 }
 
+function matchGeneralByName(text) {
+  const t = clean(text).toLowerCase();
+  if (!t) return null;
+  const list = listAllZones().filter((z) => z.kind !== "special");
+  return (
+    list.find((z) => clean(z.zoneName).toLowerCase() === t) ||
+    (t.length >= 4 ? list.find((z) => clean(z.zoneName).toLowerCase().includes(t)) : null) ||
+    null
+  );
+}
+
+function matchSectorInZone(zoneNo, text) {
+  const details = getZoneDetails(zoneNo);
+  const sectors = details?.sectors || [];
+  const t = clean(text).toLowerCase();
+  if (!t) return null;
+  const num = sectorNumberFrom(t);
+  if (num) {
+    const byNum = sectors.find((s) => zoneKeyNorm(s.sectorNo) === zoneKeyNorm(num));
+    if (byNum) return byNum;
+  }
+  return sectors.find((s) => {
+    const sn = clean(s.sectorName).toLowerCase();
+    return sn && (sn.includes(t) || t.includes(sn));
+  }) || null;
+}
+
+// Place names in the Zone column (Panipat, Sonipat, Haryana…) are Delhi NCR
+// sectors; resolve them by sector number/name.
+function matchSpecialBySector(text) {
+  for (const z of listAllZones().filter((x) => x.kind === "special")) {
+    const sector = matchSectorInZone(z.zoneNo, text);
+    if (sector) return { zone: z, sector };
+  }
+  return null;
+}
+
 function resolveArea(zoneRaw, sectorRaw) {
   const zoneNoRaw = clean(zoneRaw);
   const zoneNo = leadingZone(zoneNoRaw);
   const areaRaw = clean(sectorRaw);
-  const zone = zoneNo ? findZoneByNo(zoneNo) : null;
+  let zone = zoneNo ? findZoneByNo(zoneNo) : null;
+
   if (!zone) {
-    return { zoneType: "general", zoneNo, zoneName: "", sectorNo: "", sectorName: "", branch: areaRaw, unknownZone: !!zoneNo, sectorUnknown: false };
+    // Zone column holds a place name rather than a number. Try a general zone
+    // by name (e.g. Palwal), then a special zone's sector by number/name
+    // (e.g. "Sector 36" -> Panipat, "Sector 27" -> Sonepat).
+    const g = matchGeneralByName(zoneNoRaw) || matchGeneralByName(areaRaw);
+    if (g) {
+      return { zoneType: "general", zoneNo: g.zoneNo, zoneName: clean(g.zoneName), sectorNo: "", sectorName: "", branch: areaRaw || zoneNoRaw, unknownZone: false, sectorUnknown: false };
+    }
+    const sp = matchSpecialBySector(areaRaw) || matchSpecialBySector(zoneNoRaw);
+    if (sp) {
+      return { zoneType: "special", zoneNo: sp.zone.zoneNo, zoneName: clean(sp.zone.zoneName), sectorNo: sp.sector.sectorNo, sectorName: clean(sp.sector.sectorName), branch: "", unknownZone: false, sectorUnknown: false };
+    }
+    const numeric = /^\d/.test(zoneNo);
+    return { zoneType: "general", zoneNo: numeric ? zoneNo : "", zoneName: "", sectorNo: "", sectorName: "", branch: [zoneNoRaw, areaRaw].filter(Boolean).join(" · "), unknownZone: true, sectorUnknown: false };
   }
   const zoneName = clean(zone.zoneName);
   if (zone.kind === "special") {
