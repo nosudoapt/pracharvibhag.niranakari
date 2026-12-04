@@ -266,14 +266,15 @@ function EventApp() {
       const added = (d.added || [])[0];
       if (!added) { flash("Could not add"); return; }
       if (added.duplicate) {
-        flash("Already in the list");
+        flash("Already on the list — marked present");
       } else {
         const rec = fromObj(added);
         setRoster((prev) => [rec, ...prev]);
         setRecentAdds((prev) => [rec, ...prev].slice(0, 12));
-        flash("Person added");
+        flash("Added & marked present");
       }
       if (d.counts) setCounts(d.counts);
+      if (d.recent) mergeRecent(d.recent);
       // Keep the area selection; clear the person fields for the next entry.
       setForm((f) => ({ ...f, name: "", phone: "", category: "", role: "", instrument: "" }));
       setTimeout(() => document.getElementById("addName")?.focus(), 30);
@@ -453,7 +454,8 @@ function EventApp() {
         <h2>Add a person</h2>
         <p className="note">
           Name and phone are required. Choose <b>Zone</b> (a state) or <b>Sector</b> (Delhi NCR /
-          Maharashtra). Press Enter to save and clear for the next person.
+          Maharashtra). Everyone added is <b>marked present immediately</b>. Press Enter to save
+          and clear for the next person.
         </p>
         <form onSubmit={addEntry}>
           <div className="fld">
@@ -560,7 +562,12 @@ function EventApp() {
             <div key={r.personId} style={{ display: "flex", gap: 8, alignItems: "center", padding: "8px 0", borderBottom: "1px solid #f1f5f9" }}>
               <div style={{ flex: 1, fontSize: 13 }}>
                 <b>{r.name}</b> · {r.phone}
-                <div style={{ fontSize: 11, color: "#64748b" }}>{areaLine(r)}</div>
+                <div style={{ fontSize: 11, color: "#64748b" }}>
+                  {areaLine(r)}
+                  {marks[r.personId] && !marks[r.personId].revokedAt ? (
+                    <span style={{ color: "#059669", fontWeight: 800 }}> · ✓ Present</span>
+                  ) : null}
+                </div>
               </div>
               {canUndo(role) ? (
                 <button className="undo" style={{ margin: 0 }} onClick={() => deleteAdd(r.personId)}>Delete</button>

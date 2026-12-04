@@ -5,6 +5,8 @@ import {
   addEventEntries,
   deleteEventEntry,
   getEventCounts,
+  markEvent,
+  getEventRecentMarks,
 } from "../../../../../../lib/event-attendance-db";
 import {
   validateEntry,
@@ -107,16 +109,29 @@ export async function POST(request, { params }) {
     const result = prepared.length
       ? await addEventEntries(slug, prepared, identity.username)
       : { added: [] };
+
+    // ADDING A PERSON = PRESENT. Mark every submitted person (new or already on
+    // the list) present for the active day so the counter and the card update at
+    // the same moment.
+    let marked = 0;
+    const ids = result.added.map((a) => a.personId).filter(Boolean);
+    if (ids.length) {
+      const mr = await markEvent(slug, day, ids.map((id) => ({ id })), identity.username, "writer");
+      marked = mr.updated;
+    }
     if (prepared.length) {
       await recordAudit({
         actorEmail: identity.username,
         action: "attendance.event.entry.add",
         target: `${slug}/${identity.username}`,
-        detail: { added: result.added.filter((a) => !a.duplicate).length, attempted: prepared.length },
+        detail: { added: result.added.filter((a) => !a.duplicate).length, attempted: prepared.length, marked },
       });
     }
-    const counts = await getEventCounts(slug, day);
-    return NextResponse.json({ ok: true, added: result.added, errors, counts });
+    const [counts, recent] = await Promise.all([
+      getEventCounts(slug, day),
+      getEventRecentMarks(slug, {}),
+    ]);
+    return NextResponse.json({ ok: true, added: result.added, errors, counts, marked, recent });
   } catch (err) {
     console.error("Event attendance entries error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
