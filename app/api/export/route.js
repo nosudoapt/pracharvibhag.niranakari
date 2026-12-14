@@ -46,6 +46,19 @@ const GBM_EBM_COLUMNS = [
   { question: "Sewa / Category", keys: ["sewa"] },
 ];
 
+const BRANCH_SATSANG_COLUMNS = [
+  { question: "Branch Name", keys: ["branchName"] },
+  { question: "Branch Code", keys: ["branchCode"] },
+  { question: "Area / Locality", keys: ["area"] },
+  { question: "City", keys: ["city"] },
+  { question: "Full Address", keys: ["address"] },
+  { question: "Location Type", keys: ["locationType"] },
+  { question: "Mukhi / Incharge", keys: ["mukhiName"] },
+  { question: "Mukhi Mobile", keys: ["mukhiPhone"] },
+  { question: "Satsang Count", keys: ["satsangCount"] },
+  { question: "Satsang Days (0=Sun)", keys: ["days"] },
+];
+
 const FORM_TYPES = {
   all: {
     label: "All types",
@@ -72,6 +85,11 @@ const FORM_TYPES = {
     label: "GBM / EBM Registration",
     categories: ["gbm-ebm"],
     columns: GBM_EBM_COLUMNS,
+  },
+  "branch-satsang": {
+    label: "Branch / Satsang Requirement",
+    categories: ["branch-satsang"],
+    columns: BRANCH_SATSANG_COLUMNS,
   },
 };
 

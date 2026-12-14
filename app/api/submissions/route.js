@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { createSubmission } from "../../../lib/db";
+import { sanitizeSatsangs, summarizeSatsangs, LOCATION_TYPES as LOCATION_TYPE_OPTIONS } from "../../../lib/branch-satsang";
 
 const SUBMISSIONS = new Map();
 const WINDOW_MS = 60 * 1000;
 const MAX_PER_WINDOW = 5;
+const CATEGORIES = ["gbm-ebm", "branch-incharge", "pracharak-mahatma", "mahila", "bal", "ems", "branch-satsang"];
+const LOCATION_TYPES = ["urban", "semi_urban", "rural", "village"];
 
 function getClientIp(request) {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -79,11 +82,50 @@ export async function POST(request) {
     if (!["general", "special"].includes(zoneType)) {
       return NextResponse.json({ error: "Invalid zone type" }, { status: 400 });
     }
-    if (!["gbm-ebm", "branch-incharge", "pracharak-mahatma", "mahila", "bal", "ems"].includes(category)) {
+    if (!CATEGORIES.includes(category)) {
       return NextResponse.json({ error: "Invalid category" }, { status: 400 });
     }
 
-    const cleaned = stripTags(body);
+    let cleaned = stripTags(body);
+
+    // Branch / Satsang Requirement form has a structured payload. Validate and
+    // normalize it server-side so the tracker and the duty roster can trust it.
+    if (category === "branch-satsang") {
+      const branchName = cleaned.branchName ? String(cleaned.branchName).trim() : "";
+      if (!branchName || branchName.length > 200) {
+        return NextResponse.json({ error: "Branch name is required" }, { status: 400 });
+      }
+      const branchCode = cleaned.branchCode ? String(cleaned.branchCode).trim().slice(0, 60) : "";
+      const address = cleaned.address ? String(cleaned.address).trim() : "";
+      if (!address) {
+        return NextResponse.json({ error: "Branch address is required" }, { status: 400 });
+      }
+      const locationType = LOCATION_TYPE_OPTIONS.some((l) => l.value === cleaned.locationType)
+        ? cleaned.locationType
+        : "urban";
+
+      const { satsangs, errors } = sanitizeSatsangs(cleaned.satsangs);
+      if (errors.length || satsangs.length === 0) {
+        return NextResponse.json({ error: errors[0] || "Add at least one satsang" }, { status: 400 });
+      }
+      const summary = summarizeSatsangs(satsangs);
+
+      cleaned = {
+        ...cleaned,
+        branchName,
+        branchCode,
+        address,
+        area: cleaned.area ? String(cleaned.area).trim() : "",
+        city: cleaned.city ? String(cleaned.city).trim() : "",
+        locationType,
+        mukhiName: name,
+        mukhiPhone: phone,
+        satsangs,
+        days: summary.days,
+        satsangCount: summary.total,
+        category,
+      };
+    }
 
     markSubmission(ip);
 

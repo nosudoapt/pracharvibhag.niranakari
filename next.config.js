@@ -29,6 +29,8 @@ const nextConfig = {
       { source: "/feedback/pracharak-mahatma", destination: "/feedback/pracharak-mahatma.html" },
       { source: "/feedback/branch-incharge", destination: "/feedback/branch-incharge.html" },
       { source: "/gbm-ebm", destination: "/gbm-ebm.html" },
+      { source: "/branch-satsang", destination: "/branch-satsang.html" },
+      { source: "/satsang-requirement", destination: "/branch-satsang.html" },
       { source: "/find-pracharak", destination: "/find-pracharak.html" },
       // GP attendance niceties: several address spellings must land on the
       // offline-capable app file.

@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Branch / Satsang Requirement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --card: #ffffff;
+        --text: #33475e;
+        --muted: #7d93aa;
+        --border: #d9e5f1;
+        --primary: #2563eb;
+        --soft: #eff5fd;
+        --shadow: 0 18px 50px rgba(96, 136, 172, 0.16);
+        --radius: 18px;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        color: var(--text);
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(107, 162, 214, 0.16), transparent 34%),
+          radial-gradient(circle at 90% 12%, rgba(145, 199, 230, 0.14), transparent 24%),
+          linear-gradient(180deg, #fbfdff 0%, #f2f8fd 100%);
+        background-attachment: fixed;
+      }
+      .wrap { width: min(900px, 100%); margin: 0 auto; padding: 10px 18px 70px; }
+      .site-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px 22px; }
+      .site-logo { height: 46px; width: auto; object-fit: contain; }
+      .back-link {
+        color: var(--muted); font-size: 0.85rem; font-weight: 600; text-decoration: none;
+        padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--border);
+      }
+      .back-link:hover { color: var(--primary); border-color: var(--primary); }
+      h1 { margin: 0 0 6px; font-family: "Space Grotesk", "Inter", sans-serif; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -0.03em; color: #0f2233; }
+      .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+      .card-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .field { display: flex; flex-direction: column; gap: 6px; }
+      .field.span2 { grid-column: 1 / -1; }
+      label { font-size: 0.82rem; font-weight: 700; color: #475569; }
+      label .hi { display: block; font-weight: 500; color: var(--muted); font-size: 0.78rem; }
+      input, select, textarea {
+        width: 100%; min-height: 44px; padding: 10px 12px; font-family: inherit; font-size: 0.95rem;
+        color: #1f2937; background: #fff; border: 1px solid #d6e1ee; border-radius: 11px; outline: none;
+      }
+      input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+      input[readonly] { background: #f4f8fc; color: #54687e; }
+      .hint { margin: 0; font-size: 0.76rem; color: #94a3b8; }
+      .zone-wrap { position: relative; }
+      .suggestions { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; margin-top: 4px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12); overflow: hidden; display: none; }
+      .suggestions.open { display: block; }
+      .suggestion { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; border: 0; background: #fff; padding: 11px 14px; cursor: pointer; font-family: inherit; font-size: 0.9rem; color: var(--text); }
+      .suggestion:hover { background: var(--soft); }
+      .suggestion strong { color: var(--primary); min-width: 34px; }
+      .day-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+      .day-chip { border: 1.5px solid #d6e1ee; background: #fff; color: #3b4a5c; font-weight: 700; font-size: 0.86rem; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-family: inherit; }
+      .day-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .day-panel { display: none; margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 14px; }
+      .day-panel.open { display: block; }
+      .day-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+      .day-panel-title { font-weight: 800; color: #0f2233; font-size: 1rem; }
+      .satsang-card { border: 1px solid var(--border); border-radius: 14px; background: #fbfdff; padding: 14px; margin-bottom: 12px; }
+      .satsang-card .grid { gap: 12px; }
+      .satsang-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+      .satsang-card-head span { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+      .remove-btn { border: 0; background: none; color: #dc2626; font-weight: 700; cursor: pointer; font-size: 0.8rem; font-family: inherit; }
+      .lang-field select { border: 2px solid #bfdbfe; background: #eff6ff; font-weight: 700; color: #1e40af; }
+      .add-btn { border: 1.5px dashed #b9cde3; background: #fff; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 0.85rem; padding: 10px 14px; border-radius: 11px; cursor: pointer; }
+      .add-btn:hover { background: var(--soft); }
+      .actions { margin-top: 6px; }
+      .btn-primary { width: 100%; min-height: 50px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 10px 26px rgba(29, 78, 216, 0.28); }
+      .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+      .error-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; margin-bottom: 14px; }
+      .error-box.open { display: block; }
+      .done-box { display: none; text-align: center; padding: 48px 18px; }
+      .done-box.open { display: block; }
+      .done-box .tick { font-size: 2.2rem; }
+      .done-box h2 { margin: 10px 0 6px; font-size: 1.15rem; color: #15803d; }
+      .done-box p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+      @media (max-width: 640px) {
+        .grid { grid-template-columns: 1fr; }
+        .field.span2 { grid-column: auto; }
+        body { font-size: 15px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-head">
+        <img src="/logo/logo.webp" alt="Logo" class="site-logo" />
+        <a class="back-link" href="/">← Home</a>
+      </header>
+
+      <main>
+        <h1>Branch / Satsang Requirement</h1>
+        <p class="sub">
+          Branch incharge ji — tell us which satsangs happen at your branch and on which days, so the
+          pracharak duty roster can be prepared. One form per branch.
+          <br />
+          शाखा प्रभारी जी — कृपया बताएं कि आपकी शाखा में कौन से सत्संग किस दिन होते हैं, ताकि प्रचारक ड्यूटी सूची तैयार की जा सके।
+        </p>
+
+        <div class="error-box" id="errorBox" role="alert" aria-live="polite"></div>
+
+        <form id="branchForm" novalidate>
+          <section class="card">
+            <div class="card-title">Branch Details / शाखा विवरण</div>
+            <div class="grid">
+              <div class="field">
+                <label for="branchName">Branch Name * <span class="hi">शाखा का नाम</span></label>
+                <input id="branchName" name="branchName" type="text" maxlength="200" required autocomplete="organization" />
+              </div>
+              <div class="field">
+                <label for="branchCode">Branch Code * <span class="hi">शाखा कोड</span></label>
+                <input id="branchCode" name="branchCode" type="text" maxlength="60" required placeholder="e.g. BR-001" />
+              </div>
+
+              <div class="field zone-wrap">
+                <label for="zoneSearch">Zone Number * <span class="hi">ज़ोन नंबर</span></label>
+                <input id="zoneSearch" name="zoneSearch" type="search" placeholder="Type zone number or area name" autocomplete="off" required />
+                <div class="suggestions" id="zoneSuggestions" role="listbox" aria-label="Zone suggestions"></div>
+                <p class="hint" id="zoneStatus">Search by zone number or area name.</p>
+              </div>
+
+              <div class="field">
+                <label for="zoneName">Zone <span class="hi">ज़ोन</span></label>
+                <input id="zoneName" type="text" readonly placeholder="Auto-filled" />
+              </div>
+
+              <div class="field" id="sectorWrap" style="display:none">
+                <label for="sectorSelect">Sector * <span class="hi">सेक्टर</span></label>
+                <select id="sectorSelect"></select>
+              </div>
+
+              <div class="field">
+                <label for="area">Area / Locality * <span class="hi">क्षेत्र / इलाका</span></label>
+                <input id="area" name="area" type="text" maxlength="120" required />
+              </div>
+              <div class="field">
+                <label for="city">City * <span class="hi">शहर</span></label>
+                <input id="city" name="city" type="text" maxlength="120" required />
+              </div>
+
+              <div class="field span2">
+                <label for="address">Full Address * <span class="hi">पूरा पता</span></label>
+                <textarea id="address" name="address" rows="2" maxlength="500" required></textarea>
+              </div>
+
+              <div class="field">
+                <label for="locationType">Location Type * <span class="hi">स्थान का प्रकार</span></label>
+                <select id="locationType" name="locationType" required>
+                  <option value="urban">Urban</option>
+                  <option value="semi_urban">Semi-urban</option>
+                  <option value="rural">Rural</option>
+                  <option value="village">Village / Kheda</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mukhiName">Mukhi / Branch Incharge Name * <span class="hi">मुखी / शाखा प्रभारी</span></label>
+                <input id="mukhiName" name="mukhiName" type="text" maxlength="200" required autocomplete="name" />
+              </div>
+
+              <div class="field">
+                <label for="mukhiMobile">Mukhi Mobile * <span class="hi">मुखी मोबाइल</span></label>
+                <input id="mukhiMobile" name="mukhiMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 digit mobile number" required autocomplete="tel" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">Satsang Schedule / सत्संग समय-सारणी</div>
+            <p class="hint" style="margin-bottom:10px">
+              Select every day your branch holds a satsang. For each day, add each satsang with its
+              category, start and end time, morning/evening, and the main language.
+              <br />
+              जिस-जिस दिन सत्संग होता है उसे चुनें। हर दिन के लिए सत्संग की श्रेणी, समय, सुबह/शाम और मुख्य भाषा भरें।
+            </p>
+            <div class="day-chips" id="dayChips"></div>
+            <div id="dayPanels"></div>
+          </section>
+
+          <div class="actions">
+            <button class="btn-primary" type="submit" id="submitBtn">Submit / जमा करें</button>
+          </div>
+        </form>
+
+        <section class="card done-box" id="doneBox" aria-live="polite">
+          <div class="tick">🙏</div>
+          <h2>Submitted / जमा हो गया</h2>
+          <p>You may close this page. / आप यह पेज बंद कर सकते हैं।</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="/zones-data.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        // Monday-first display (matches how the authorities listed it).
+        const DAYS = [
+          { value: 1, label: "Monday" },
+          { value: 2, label: "Tuesday" },
+          { value: 3, label: "Wednesday" },
+          { value: 4, label: "Thursday" },
+          { value: 5, label: "Friday" },
+          { value: 6, label: "Saturday" },
+          { value: 0, label: "Sunday" },
+        ];
+        const CATEGORIES = [
+          { value: "regular", label: "Regular Satsang" },
+          { value: "main", label: "Main Satsang" },
+          { value: "bal", label: "Bal Samagam" },
+          { value: "mahila", label: "Mahila Samagam" },
+          { value: "ems", label: "EMS (English Medium)" },
+        ];
+        const LANGUAGES = [
+          { value: "hindi", label: "Hindi" },
+          { value: "english", label: "English" },
+          { value: "punjabi", label: "Punjabi" },
+          { value: "mixed", label: "Mixed" },
+        ];
+        const MAX_PER_DAY = 4;
+
+        const form = document.getElementById("branchForm");
+        const errorBox = document.getElementById("errorBox");
+        const doneBox = document.getElementById("doneBox");
+        const submitBtn = document.getElementById("submitBtn");
+        const dayChips = document.getElementById("dayChips");
+        const dayPanels = document.getElementById("dayPanels");
+        const zoneSearch = document.getElementById("zoneSearch");
+        const zoneName = document.getElementById("zoneName");
+        const zoneStatus = document.getElementById("zoneStatus");
+        const zoneSuggestions = document.getElementById("zoneSuggestions");
+        const sectorWrap = document.getElementById("sectorWrap");
+        const sectorSelect = document.getElementById("sectorSelect");
+        const mukhiMobile = document.getElementById("mukhiMobile");
+
+        function escapeText(v) {
+          return String(v || "").replace(/\s+/g, " ").trim();
+        }
+        function normalize(v) {
+          return escapeText(v).toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+        }
+        function zoneKey(v) {
+          return escapeText(v).toUpperCase().replace(/^0+(?=\d)/, "");
+        }
+
+        const zoneData = window.ZONE_DATA || { generalZones: [], specialZones: [] };
+        const allZones = [
+          ...(zoneData.generalZones || []).map((z) => ({ ...z, kind: "general", zoneKey: zoneKey(z.zoneNo) })),
+          ...(zoneData.specialZones || []).map((z) => ({ ...z, kind: "special", zoneKey: zoneKey(z.zoneNo) })),
+        ];
+        let activeZone = null;
+
+        // ---------- zone search ----------
+        function matches(raw) {
+          const t = escapeText(raw);
+          if (!t) return [];
+          const compact = normalize(t);
+          const key = zoneKey(t);
+          const digits = /^[0-9]+$/.test(t);
+          return allZones
+            .filter((z) => {
+              if (digits) return z.zoneKey === key || z.zoneNo.startsWith(key) || z.zoneNo.startsWith(t);
+              return normalize(z.zoneNo).startsWith(compact) || normalize(z.zoneName).includes(compact);
+            })
+            .slice(0, 8);
+        }
+
+        function closeSuggestions() {
+          zoneSuggestions.classList.remove("open");
+          zoneSuggestions.innerHTML = "";
+        }
+
+        function renderSuggestions() {
+          const list = matches(zoneSearch.value);
+          zoneSuggestions.innerHTML = "";
+          if (!list.length) {
+            closeSuggestions();
+            return;
+          }
+          list.forEach((z) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "suggestion";
+            btn.setAttribute("role", "option");
+            const strong = document.createElement("strong");
+            strong.textContent = z.zoneNo;
+            const span = document.createElement("span");
+            span.textContent = escapeText(z.zoneName);
+            btn.appendChild(strong);
+            btn.appendChild(span);
+            btn.addEventListener("click", () => pickZone(z));
+            zoneSuggestions.appendChild(btn);
+          });
+          zoneSuggestions.classList.add("open");
+        }
+
+        function syncSector(zone) {
+          if (!zone || zone.kind !== "special") {
+            sectorWrap.style.display = "none";
+            sectorSelect.required = false;
+            sectorSelect.innerHTML = "";
+            return;
+          }
+          sectorWrap.style.display = "";
+          sectorSelect.required = true;
+          sectorSelect.innerHTML = '<option value="">Select sector</option>';
+          (zone.sectors || []).forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s.sectorNo;
+            opt.textContent = s.sectorNo + " - " + escapeText(s.sectorName);
+            opt.dataset.incharge = s.sectorInchargeName || "";
+            sectorSelect.appendChild(opt);
+          });
+        }
+
+        function pickZone(zone) {
+          activeZone = zone;
+          zoneSearch.value = zone.zoneNo;
+          zoneName.value = escapeText(zone.zoneName);
+          if (zone.kind === "special") syncSector(zone);
+          else syncSector(null);
+          zoneStatus.textContent =
+            zone.kind === "special"
+              ? "Zone " + zone.zoneNo + " — please select your sector."
+              : "Zone " + zone.zoneNo + " loaded.";
+          zoneSearch.setCustomValidity("");
+          closeSuggestions();
+        }
+
+        zoneSearch.addEventListener("input", () => {
+          activeZone = null;
+          zoneName.value = "";
+          syncSector(null);
+          zoneStatus.textContent = "Search by zone number or area name.";
+          zoneSearch.setCustomValidity("Please pick a zone from the list.");
+          renderSuggestions();
+        });
+        zoneSearch.addEventListener("blur", () => setTimeout(closeSuggestions, 160));
+
+        mukhiMobile.addEventListener("input", () => {
+          mukhiMobile.value = mukhiMobile.value.replace(/\D/g, "").slice(0, 10);
+        });
+
+        // ---------- day chips + satsang panels ----------
+        const selectedDays = new Set();
+        const panelsByDay = new Map();
+
+        function renumber(panel) {
+          const cards = panel.querySelectorAll(".satsang-card");
+          cards.forEach((card, i) => {
+            const label = card.querySelector(".satsang-card-head span");
+            if (label) label.textContent = "Satsang " + (i + 1);
+            const remove = card.querySelector(".remove-btn");
+            if (remove) remove.disabled = cards.length <= 1;
+          });
+        }
+
+        function buildCard(panel) {
+          const card = document.createElement("div");
+          card.className = "satsang-card";
+          card.innerHTML =
+            '<div class="satsang-card-head"><span>Satsang</span>' +
+            '<button type="button" class="remove-btn">Remove</button></div>' +
+            '<div class="grid">' +
+            '<div class="field"><label>Category *</label><select data-f="category" required>' +
+            '<option value="">Choose…</option>' +
+            CATEGORIES.map((c) => '<option value="' + c.value + '">' + c.label + "</option>").join("") +
+            "</select></div>" +
+            '<div class="field"><label>Start time *</label><input type="time" data-f="startTime" required /></div>' +
+            '<div class="field"><label>End time *</label><input type="time" data-f="endTime" required /></div>' +
+            '<div class="field"><label>Morning / Evening *</label><select data-f="session" required>' +
+            '<option value="">Choose…</option><option value="morning">Morning</option><option value="evening">Evening</option></select></div>' +
+            '<div class="field span2 lang-field"><label>Main language *</label><select data-f="language" required>' +
+            '<option value="">Choose…</option>' +
+            LANGUAGES.map((l) => '<option value="' + l.value + '">' + l.label + "</option>").join("") +
+            "</select></div></div>";
+
+          const start = card.querySelector('[data-f="startTime"]');
+          const session = card.querySelector('[data-f="session"]');
+          start.addEventListener("change", () => {
+            if (session.dataset.touched === "1" || !start.value) return;
+            const hour = Number(start.value.split(":")[0]);
+            session.value = hour < 12 ? "morning" : "evening";
+          });
+          session.addEventListener("change", () => {
+            session.dataset.touched = "1";
+          });
+
+          card.querySelector(".remove-btn").addEventListener("click", () => {
+            const list = panel.querySelector(".satsang-list");
+            if (list.querySelectorAll(".satsang-card").length <= 1) return;
+            card.remove();
+            renumber(panel);
+          });
+
+          panel.querySelector(".satsang-list").appendChild(card);
+          renumber(panel);
+        }
+
+        function ensurePanel(day) {
+          if (panelsByDay.has(day)) return panelsByDay.get(day);
+          const meta = DAYS.find((d) => d.value === day);
+          const panel = document.createElement("div");
+          panel.className = "day-panel";
+          panel.dataset.day = String(day);
+          panel.innerHTML =
+            '<div class="day-panel-head"><div class="day-panel-title">' + meta.label + '</div>' +
+            '<button type="button" class="add-btn">+ Add satsang</button></div><div class="satsang-list"></div>';
+          panel.querySelector(".add-btn").addEventListener("click", () => {
+            if (panel.querySelectorAll(".satsang-card").length >= MAX_PER_DAY) return;
+            buildCard(panel);
+          });
+          dayPanels.appendChild(panel);
+          panelsByDay.set(day, panel);
+          buildCard(panel);
+          return panel;
+        }
+
+        DAYS.forEach((day) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "day-chip";
+          chip.textContent = day.label;
+          chip.setAttribute("aria-pressed", "false");
+          chip.addEventListener("click", () => {
+            if (selectedDays.has(day.value)) {
+              selectedDays.delete(day.value);
+              chip.classList.remove("active");
+              chip.setAttribute("aria-pressed", "false");
+              const panel = panelsByDay.get(day.value);
+              if (panel) panel.classList.remove("open");
+            } else {
+              selectedDays.add(day.value);
+              chip.classList.add("active");
+              chip.setAttribute("aria-pressed", "true");
+              ensurePanel(day.value).classList.add("open");
+            }
+          });
+          dayChips.appendChild(chip);
+        });
+
+        // ---------- validation + submit ----------
+        function showError(msg) {
+          errorBox.textContent = msg;
+          errorBox.classList.add("open");
+          errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function hideError() {
+          errorBox.classList.remove("open");
+          errorBox.textContent = "";
+        }
+
+        function collectSatsangs() {
+          const out = [];
+          for (const day of selectedDays) {
+            const panel = panelsByDay.get(day);
+            if (!panel) continue;
+            for (const card of panel.querySelectorAll(".satsang-card")) {
+              const get = (f) => card.querySelector('[data-f="' + f + '"]').value;
+              out.push({
+                day,
+                category: get("category"),
+                startTime: get("startTime"),
+                endTime: get("endTime"),
+                session: get("session"),
+                language: get("language"),
+              });
+            }
+          }
+          return out;
+        }
+
+        function validateAll(satsangs) {
+          if (!activeZone) return "Please select a valid zone from the list. / कृपया सूची से ज़ोन चुनें।";
+          if (activeZone.kind === "special" && !sectorSelect.value) {
+            return "Please select your sector. / कृपया अपना सेक्टर चुनें।";
+          }
+          if (selectedDays.size === 0) return "Select at least one satsang day. / कम से कम एक दिन चुनें।";
+          if (satsangs.length === 0) return "Add at least one satsang. / कम से कम एक सत्संग जोड़ें।";
+          for (const s of satsangs) {
+            if (!s.category) return "Choose the satsang category for every entry. / हर सत्संग की श्रेणी चुनें।";
+            if (!s.startTime || !s.endTime) return "Enter start and end time for every satsang.";
+            if (s.endTime <= s.startTime) return "End time must be after start time.";
+            if (!s.session) return "Choose morning or evening for every satsang.";
+            if (!s.language) return "Choose the main language for every satsang.";
+          }
+          if (!/^[0-9]{10}$/.test(mukhiMobile.value.trim())) {
+            return "Enter a valid 10-digit Mukhi mobile number.";
+          }
+          return "";
+        }
+
+
+        function buildPayload(satsangs) {
+          return {
+            name: document.getElementById("mukhiName").value.trim(),
+            phone: mukhiMobile.value.trim(),
+            zoneNo: activeZone.zoneNo,
+            zoneName: escapeText(activeZone.zoneName),
+            zoneType: activeZone.kind,
+            sectorNo: activeZone.kind === "special" ? sectorSelect.value : null,
+            sectorName:
+              activeZone.kind === "special" && sectorSelect.selectedOptions[0]
+                ? escapeText(sectorSelect.selectedOptions[0].textContent).replace(/^[0-9]+\s*-\s*/, "")
+                : null,
+            sectorInchargeName:
+              activeZone.kind === "special" && sectorSelect.selectedOptions[0]
+                ? escapeText(sectorSelect.selectedOptions[0].dataset.incharge || "")
+                : null,
+            zonalInchargeName: activeZone.kind === "general" ? escapeText(activeZone.zonalInchargeName || "") : null,
+            category: "branch-satsang",
+            branchName: document.getElementById("branchName").value.trim(),
+            branchCode: document.getElementById("branchCode").value.trim(),
+            area: document.getElementById("area").value.trim(),
+            city: document.getElementById("city").value.trim(),
+            address: document.getElementById("address").value.trim(),
+            locationType: document.getElementById("locationType").value,
+            satsangs,
+          };
+        }
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          hideError();
+
+          const satsangs = collectSatsangs();
+          const problem = validateAll(satsangs);
+          if (problem) {
+            showError(problem);
+            return;
+          }
+          if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting… / जमा हो रहा है…";
+
+          try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 15000);
+            const res = await fetch("/api/submissions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(buildPayload(satsangs)),
+              signal: controller.signal,
+            });
+            clearTimeout(timeout);
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+              showError(data.error || "Submission failed. Please try again.");
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Submit / जमा करें";
+              return;
+            }
+
+            // No reference number and no confirmation message is shown to the
+            // branch — just the quiet "submitted" state.
+            form.style.display = "none";
+            document.querySelector("h1").style.display = "none";
+            document.querySelector(".sub").style.display = "none";
+            doneBox.classList.add("open");
+            doneBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (err) {
+            const msg =
+              err && err.name === "AbortError"
+                ? "Request timed out. Please try again."
+                : "Network error. Please check your connection and try again.";
+            showError(msg);
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit / जमा करें";
+          }
+        });
+
+        form.addEventListener("input", (event) => {
+          if (event.target && event.target.id === "zoneSearch") return;
+          hideError();
+          if (event.target && event.target.setCustomValidity) event.target.setCustomValidity("");
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+
