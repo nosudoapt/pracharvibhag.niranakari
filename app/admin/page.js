@@ -10,6 +10,7 @@ const CATEGORY_LABELS = {
   "branch-incharge": "Branch Incharge",
   "gbm-ebm": "Bal-Mahila-EMS Registration",
   "branch-satsang": "Branch / Satsang Requirement",
+  "gyan-pracharak": "Gyan Pracharak Availability",
 };
 
 const VIEWS = [
@@ -710,6 +711,16 @@ export default function AdminDashboard() {
           </span>
           <span className="nav-label">Branch / Satsang</span>
         </a>
+        <a href="/admin/gyan-pracharak" className="admin-nav-item" title="Gyan Pracharak" style={{ ...s.navItem, textDecoration: "none" }}>
+          <span style={s.navIcon}>
+            <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M19 8v6M22 11h-6" />
+            </svg>
+          </span>
+          <span className="nav-label">Gyan Pracharak</span>
+        </a>
         {me && (me.role === "editor" || me.role === "super_admin") && (
           <a href="/admin/forms" className="admin-nav-item" title="Forms" style={{ ...s.navItem, textDecoration: "none" }}>
             <span style={s.navIcon}>
@@ -864,6 +875,7 @@ export default function AdminDashboard() {
               <option value="branch-incharge">Branch Incharge</option>
               <option value="gbm-ebm">Bal-Mahila-EMS Registration</option>
               <option value="branch-satsang">Branch / Satsang Requirement</option>
+              <option value="gyan-pracharak">Gyan Pracharak Availability</option>
             </select>
             <select value={exportRange} onChange={(e) => setExportRange(e.target.value)} style={s.select}>
               <option value="all">All submissions</option>

@@ -31,6 +31,7 @@ const nextConfig = {
       { source: "/gbm-ebm", destination: "/gbm-ebm.html" },
       { source: "/branch-satsang", destination: "/branch-satsang.html" },
       { source: "/satsang-requirement", destination: "/branch-satsang.html" },
+      { source: "/gyan-pracharak", destination: "/gyan-pracharak.html" },
       { source: "/find-pracharak", destination: "/find-pracharak.html" },
       // GP attendance niceties: several address spellings must land on the
       // offline-capable app file.

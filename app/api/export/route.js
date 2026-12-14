@@ -59,6 +59,15 @@ const BRANCH_SATSANG_COLUMNS = [
   { question: "Satsang Days (0=Sun)", keys: ["days"] },
 ];
 
+const GYAN_PRACHARAK_COLUMNS = [
+  { question: "Name of Gyan Pracharak", keys: ["gyanName"] },
+  { question: "Age", keys: ["age"] },
+  { question: "Language", keys: ["languages"] },
+  { question: "Available From", keys: ["availableFrom"] },
+  { question: "Available To", keys: ["availableTo"] },
+  { question: "Days", keys: ["availableDays"] },
+];
+
 const FORM_TYPES = {
   all: {
     label: "All types",
@@ -90,6 +99,11 @@ const FORM_TYPES = {
     label: "Branch / Satsang Requirement",
     categories: ["branch-satsang"],
     columns: BRANCH_SATSANG_COLUMNS,
+  },
+  "gyan-pracharak": {
+    label: "Gyan Pracharak Availability",
+    categories: ["gyan-pracharak"],
+    columns: GYAN_PRACHARAK_COLUMNS,
   },
 };
 

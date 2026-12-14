@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { createSubmission } from "../../../lib/db";
 import { sanitizeSatsangs, summarizeSatsangs, LOCATION_TYPES as LOCATION_TYPE_OPTIONS } from "../../../lib/branch-satsang";
+import { sanitizeGyanPayload } from "../../../lib/gyan-pracharak";
 
 const SUBMISSIONS = new Map();
 const WINDOW_MS = 60 * 1000;
 const MAX_PER_WINDOW = 5;
-const CATEGORIES = ["gbm-ebm", "branch-incharge", "pracharak-mahatma", "mahila", "bal", "ems", "branch-satsang"];
+const CATEGORIES = ["gbm-ebm", "branch-incharge", "pracharak-mahatma", "mahila", "bal", "ems", "branch-satsang", "gyan-pracharak"];
 const LOCATION_TYPES = ["urban", "semi_urban", "rural", "village"];
 
 function getClientIp(request) {
@@ -123,6 +124,22 @@ export async function POST(request) {
         satsangs,
         days: summary.days,
         satsangCount: summary.total,
+        category,
+      };
+    }
+
+    // Gyan Pracharak availability form: age, languages and a FROM/TO window.
+    if (category === "gyan-pracharak") {
+      const { value, errors } = sanitizeGyanPayload(cleaned);
+      if (errors && errors.length) {
+        return NextResponse.json({ error: errors[0] }, { status: 400 });
+      }
+      cleaned = {
+        ...cleaned,
+        ...value,
+        zoneNo: cleaned.zoneNo,
+        zoneName: cleaned.zoneName,
+        zoneType: cleaned.zoneType,
         category,
       };
     }

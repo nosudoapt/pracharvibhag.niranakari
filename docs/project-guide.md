@@ -18,7 +18,9 @@ A private system for the Prachar Vibhag that collects:
 | `/feedback/pracharak-mahatma` | Feedback form for Pracharak Mahatma | **Yes — shared with people** |
 | `/gbm-ebm` | GBM–EBM pre-registration form | **Yes — shared with people** (preview) |
 | `/branch-satsang` | Branch / Satsang requirement form (one per branch) | **Yes — shared with branch incharges** |
+| `/gyan-pracharak` | Gyan Pracharak availability form (one per pracharak) | **Yes — shared with pracharaks** |
 | `/admin/branch-satsang` | Tracker: who submitted, what they reported, zone coverage, CSV | No — login required |
+| `/admin/gyan-pracharak` | Tracker: availability, languages, zone coverage, CSV | No — login required |
 | `/find-pracharak` | Search zone / sector / incharge directory | Yes (for now) |
 | `/admin` + `/admin/login` | Admin dashboard (stats, records, export) | No — login required |
 
