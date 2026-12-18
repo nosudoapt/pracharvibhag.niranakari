@@ -39,7 +39,7 @@ export async function GET() {
     const rows = await getAllBranchSatsangRows();
     const header = [
       "Branch", "Branch Code", "Zone No", "Zone Name", "Sector",
-      "Area", "City", "Address", "Location Type",
+      "City", "Address", "Location Type",
       "Mukhi / Incharge", "Mobile",
       "Day", "Satsang Category", "Start Time", "End Time", "Duration (min)",
       "Session", "Language",
@@ -57,7 +57,6 @@ export async function GET() {
         row.zone_no || "",
         row.zone_name || "",
         row.sector_name || "",
-        p.area || "",
         p.city || "",
         p.address || "",
         LOCATION_TYPE_LABELS[p.locationType] || p.locationType || "",

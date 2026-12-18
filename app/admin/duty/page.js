@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
+import SundayPlannerPreview from "./SundayPlannerPreview";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -17,6 +18,7 @@ const RATING_META = {
 
 const DUTY_VIEWS = [
   { id: "lists", label: "Duty Lists", sub: "Generate a monthly duty list, review and adjust assignments, commit and export" },
+  { id: "planner", label: "Sunday Planner", sub: "Mock preview of the new Sunday general-satsang planner — read-only, no database writes" },
   { id: "tours", label: "Tour Lists", sub: "Upload and manage pracharak tour lists — status workflow: not uploaded → uploaded → reviewed → locked" },
   { id: "branches", label: "Branches", sub: "Branch master data — location, tier requirements, specialization needs, Sunday/Saturday requirements" },
   { id: "satsangs", label: "Satsang Master", sub: "Satsang locations, weekly schedule, ratings and predefined local pracharaks" },
@@ -32,6 +34,9 @@ const svgProps = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", st
 const NAV_ICONS = {
   lists: (
     <svg {...svgProps}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="m9 16 2 2 4-4" /></svg>
+  ),
+  planner: (
+    <svg {...svgProps}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="M8 15h3M13 15h3M8 18h3M13 18h3" /></svg>
   ),
   tours: (
     <svg {...svgProps}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M16 13H8" /><path d="M16 17H8" /><path d="M10 9H8" /></svg>
@@ -242,6 +247,9 @@ export default function DutyAdmin() {
         <div style={s.wrap}>
           {view === "lists" && (
             <DutyLists sectors={sectors} sectorsById={sectorsById} showToast={showToast} router={router} />
+          )}
+          {view === "planner" && (
+            <SundayPlannerPreview router={router} />
           )}
           {view === "tours" && (
             <TourLists showToast={showToast} router={router} />

@@ -39,11 +39,19 @@ if (doc.querySelectorAll(".day-panel.open .satsang-card").length !== 2) throw ne
 doc.querySelectorAll(".day-panel.open .satsang-card .remove-btn")[1].click();
 if (doc.querySelectorAll(".day-panel.open .satsang-card").length !== 1) throw new Error("remove failed");
 
-// Session auto-fill from start time.
-const start = doc.querySelector('.day-panel.open [data-f="startTime"]');
+// Time pickers offer only 00/15/30/45 minutes.
+const minuteSelect = doc.querySelector('.day-panel.open [data-time="startTime"] [data-t="minute"]');
+const minuteValues = [...minuteSelect.options].map((o) => o.value).filter(Boolean);
+console.log("minute options:", minuteValues.join(","));
+if (minuteValues.join(",") !== "00,15,30,45") throw new Error("minute options must be 00/15/30/45");
+
+// Session auto-fill from the start hour.
+const startHour = doc.querySelector('.day-panel.open [data-time="startTime"] [data-t="hour"]');
+const startMinute = doc.querySelector('.day-panel.open [data-time="startTime"] [data-t="minute"]');
 const session = doc.querySelector('.day-panel.open [data-f="session"]');
-start.value = "18:30";
-start.dispatchEvent(new window.Event("change", { bubbles: true }));
+startHour.value = "18";
+startMinute.value = "30";
+startHour.dispatchEvent(new window.Event("change", { bubbles: true }));
 console.log("session auto:", session.value);
 if (session.value !== "evening") throw new Error("session auto-fill failed");
 

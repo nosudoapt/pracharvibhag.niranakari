@@ -8,3 +8,5 @@ vercel.json
 parsecheck.mjs
 # Event attendance imports contain personal data (names/phones) — never commit.
 scripts/event-attendance/*-roster.json
+# Generated mock duty lists contain real pracharak names — regenerate locally.
+scripts/mock/out/

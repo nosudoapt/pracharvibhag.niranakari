@@ -49,7 +49,6 @@ const GBM_EBM_COLUMNS = [
 const BRANCH_SATSANG_COLUMNS = [
   { question: "Branch Name", keys: ["branchName"] },
   { question: "Branch Code", keys: ["branchCode"] },
-  { question: "Area / Locality", keys: ["area"] },
   { question: "City", keys: ["city"] },
   { question: "Full Address", keys: ["address"] },
   { question: "Location Type", keys: ["locationType"] },
@@ -146,8 +145,8 @@ const VALUE_MAP = {
   "20": "20 min",
   general: "General",
   special: "Special",
-  mahila: "Mahila Samagam",
-  bal: "Bal Samagam",
+  mahila: "Mahila Satsang",
+  bal: "Bal Satsang",
   ems: "EMS - English Medium Samagam",
   "branch-incharge": "Branch Incharge",
   "on-time": "On time",

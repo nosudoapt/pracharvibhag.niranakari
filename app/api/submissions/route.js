@@ -116,7 +116,6 @@ export async function POST(request) {
         branchName,
         branchCode,
         address,
-        area: cleaned.area ? String(cleaned.area).trim() : "",
         city: cleaned.city ? String(cleaned.city).trim() : "",
         locationType,
         mukhiName: name,

@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 const CATEGORY_LABELS = {
-  mahila: "Mahila Samagam",
-  bal: "Bal Samagam",
+  mahila: "Mahila Satsang",
+  bal: "Bal Satsang",
   ems: "EMS",
   "branch-incharge": "Branch Incharge",
   "gbm-ebm": "Bal-Mahila-EMS Registration",

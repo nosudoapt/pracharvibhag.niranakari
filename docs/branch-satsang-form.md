@@ -10,13 +10,13 @@ guesswork.
 ## What the branch fills
 
 1. **Branch details** (once per submission): branch name, branch code, zone
-   (searchable from `zones-data.js`), sector for special zones, area, city, full
+   (searchable from `zones-data.js`), sector for special zones, city, full
    address, location type, Mukhi / branch incharge name and 10-digit mobile.
 2. **Satsang schedule**: the seven day chips (Monday → Sunday, Monday first).
    Selecting a day opens a panel; each panel holds up to **4 satsang cards**, and
    each card asks only:
    - category (Regular / Main / Bal / Mahila / EMS)
-   - start time, end time
+   - start time, end time (hour + minutes chosen from 00 / 15 / 30 / 45 only)
    - morning or evening (auto-filled from the start time, still editable)
    - **main language** (Hindi / English / Punjabi / Mixed) — shown as the
      highlighted field
@@ -34,7 +34,7 @@ category  = 'branch-satsang'
 name      = Mukhi / branch incharge name
 phone     = Mukhi mobile
 zone_no / zone_name / zone_type / sector_* / *_incharge_name  = zone data
-payload   = { branchName, branchCode, area, city, address, locationType,
+payload   = { branchName, branchCode, city, address, locationType,
               satsangs: [{ day, dayName, category, startTime, endTime,
                            durationMin, session, language }],
               days, satsangCount, mukhiName, mukhiPhone }

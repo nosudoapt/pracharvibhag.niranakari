@@ -38,6 +38,7 @@
       .wrap { width: min(900px, 100%); margin: 0 auto; padding: 10px 18px 70px; }
       .site-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px 22px; }
       .site-logo { height: 46px; width: auto; object-fit: contain; }
+      .head-tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; }
       .back-link {
         color: var(--muted); font-size: 0.85rem; font-weight: 600; text-decoration: none;
         padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--border);
@@ -78,11 +79,20 @@
       .satsang-card-head span { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
       .remove-btn { border: 0; background: none; color: #dc2626; font-weight: 700; cursor: pointer; font-size: 0.8rem; font-family: inherit; }
       .lang-field select { border: 2px solid #bfdbfe; background: #eff6ff; font-weight: 700; color: #1e40af; }
+      .time-picker { display: flex; align-items: center; gap: 6px; }
+      .time-picker select { flex: 1 1 0; min-width: 0; width: auto; }
+      .time-picker select[data-t="hour"] { flex-grow: 1.4; }
+      .time-picker .time-sep { font-weight: 800; color: var(--muted); }
       .add-btn { border: 1.5px dashed #b9cde3; background: #fff; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 0.85rem; padding: 10px 14px; border-radius: 11px; cursor: pointer; }
       .add-btn:hover { background: var(--soft); }
-      .actions { margin-top: 6px; }
+      .actions { margin-top: 6px; position: sticky; bottom: 12px; z-index: 8; padding: 10px 0; background: linear-gradient(180deg, rgba(251,253,255,0), rgba(251,253,255,0.92) 38%); }
       .btn-primary { width: 100%; min-height: 50px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 10px 26px rgba(29, 78, 216, 0.28); }
       .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+      .btn-ghost { margin-top: 14px; border: 1px solid var(--border); background: #fff; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 0.9rem; padding: 11px 18px; border-radius: 11px; cursor: pointer; }
+      .btn-ghost:hover { background: var(--soft); }
+      .day-chip:focus-visible, .add-btn:focus-visible, .remove-btn:focus-visible, .btn-primary:focus-visible, .btn-ghost:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, 0.35); outline-offset: 2px;
+      }
       .error-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; margin-bottom: 14px; }
       .error-box.open { display: block; }
       .done-box { display: none; text-align: center; padding: 48px 18px; }
@@ -101,7 +111,7 @@
     <div class="wrap">
       <header class="site-head">
         <img src="/logo/logo.webp" alt="Logo" class="site-logo" />
-        <a class="back-link" href="/">← Home</a>
+        <span class="head-tag">Public form</span>
       </header>
 
       <main>
@@ -117,7 +127,7 @@
 
         <form id="branchForm" novalidate>
           <section class="card">
-            <div class="card-title">Branch Details / शाखा विवरण</div>
+            <div class="card-title">1 · Branch Details / शाखा विवरण</div>
             <div class="grid">
               <div class="field">
                 <label for="branchName">Branch Name * <span class="hi">शाखा का नाम</span></label>
@@ -145,10 +155,6 @@
                 <select id="sectorSelect"></select>
               </div>
 
-              <div class="field">
-                <label for="area">Area / Locality * <span class="hi">क्षेत्र / इलाका</span></label>
-                <input id="area" name="area" type="text" maxlength="120" required />
-              </div>
               <div class="field">
                 <label for="city">City * <span class="hi">शहर</span></label>
                 <input id="city" name="city" type="text" maxlength="120" required />
@@ -181,7 +187,7 @@
           </section>
 
           <section class="card">
-            <div class="card-title">Satsang Schedule / सत्संग समय-सारणी</div>
+            <div class="card-title">2 · Satsang Schedule / सत्संग समय-सारणी</div>
             <p class="hint" style="margin-bottom:10px">
               Select every day your branch holds a satsang. For each day, add each satsang with its
               category, start and end time, morning/evening, and the main language.
@@ -201,6 +207,7 @@
           <div class="tick">🙏</div>
           <h2>Submitted / जमा हो गया</h2>
           <p>You may close this page. / आप यह पेज बंद कर सकते हैं।</p>
+          <button type="button" class="btn-ghost" onclick="location.reload()">Submit another branch / दूसरी शाखा भरें</button>
         </section>
       </main>
     </div>
@@ -223,8 +230,8 @@
         const CATEGORIES = [
           { value: "regular", label: "Regular Satsang" },
           { value: "main", label: "Main Satsang" },
-          { value: "bal", label: "Bal Samagam" },
-          { value: "mahila", label: "Mahila Samagam" },
+          { value: "bal", label: "Bal Satsang" },
+          { value: "mahila", label: "Mahila Satsang" },
           { value: "ems", label: "EMS (English Medium)" },
         ];
         const LANGUAGES = [
@@ -234,6 +241,35 @@
           { value: "mixed", label: "Mixed" },
         ];
         const MAX_PER_DAY = 4;
+        const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+        const MINUTES = ["00", "15", "30", "45"];
+
+        // Hour + minute selects instead of <input type="time">: this renders the
+        // same on phone and laptop (no native clock/spinner) and restricts minutes
+        // to 00 / 15 / 30 / 45 only.
+        function timePicker(field, label) {
+          return (
+            '<div class="field"><label>' + label + ' *</label>' +
+            '<div class="time-picker" data-time="' + field + '">' +
+            '<select data-t="hour" aria-label="' + label + ' hour" required>' +
+            '<option value="">HH</option>' +
+            HOURS.map((h) => '<option value="' + h + '">' + h + "</option>").join("") +
+            "</select>" +
+            '<span class="time-sep">:</span>' +
+            '<select data-t="minute" aria-label="' + label + ' minute" required>' +
+            '<option value="">MM</option>' +
+            MINUTES.map((m) => '<option value="' + m + '">' + m + "</option>").join("") +
+            "</select></div></div>"
+          );
+        }
+
+        function readTime(card, field) {
+          const wrap = card.querySelector('[data-time="' + field + '"]');
+          if (!wrap) return "";
+          const hour = wrap.querySelector('[data-t="hour"]').value;
+          const minute = wrap.querySelector('[data-t="minute"]').value;
+          return hour && minute ? hour + ":" + minute : "";
+        }
 
         const form = document.getElementById("branchForm");
         const errorBox = document.getElementById("errorBox");
@@ -382,8 +418,8 @@
             '<option value="">Choose…</option>' +
             CATEGORIES.map((c) => '<option value="' + c.value + '">' + c.label + "</option>").join("") +
             "</select></div>" +
-            '<div class="field"><label>Start time *</label><input type="time" data-f="startTime" required /></div>' +
-            '<div class="field"><label>End time *</label><input type="time" data-f="endTime" required /></div>' +
+            timePicker("startTime", "Start time") +
+            timePicker("endTime", "End time") +
             '<div class="field"><label>Morning / Evening *</label><select data-f="session" required>' +
             '<option value="">Choose…</option><option value="morning">Morning</option><option value="evening">Evening</option></select></div>' +
             '<div class="field span2 lang-field"><label>Main language *</label><select data-f="language" required>' +
@@ -391,11 +427,11 @@
             LANGUAGES.map((l) => '<option value="' + l.value + '">' + l.label + "</option>").join("") +
             "</select></div></div>";
 
-          const start = card.querySelector('[data-f="startTime"]');
+          const startHour = card.querySelector('[data-time="startTime"] [data-t="hour"]');
           const session = card.querySelector('[data-f="session"]');
-          start.addEventListener("change", () => {
-            if (session.dataset.touched === "1" || !start.value) return;
-            const hour = Number(start.value.split(":")[0]);
+          startHour.addEventListener("change", () => {
+            if (session.dataset.touched === "1" || !startHour.value) return;
+            const hour = Number(startHour.value);
             session.value = hour < 12 ? "morning" : "evening";
           });
           session.addEventListener("change", () => {
@@ -476,8 +512,8 @@
               out.push({
                 day,
                 category: get("category"),
-                startTime: get("startTime"),
-                endTime: get("endTime"),
+                startTime: readTime(card, "startTime"),
+                endTime: readTime(card, "endTime"),
                 session: get("session"),
                 language: get("language"),
               });
@@ -527,7 +563,6 @@
             category: "branch-satsang",
             branchName: document.getElementById("branchName").value.trim(),
             branchCode: document.getElementById("branchCode").value.trim(),
-            area: document.getElementById("area").value.trim(),
             city: document.getElementById("city").value.trim(),
             address: document.getElementById("address").value.trim(),
             locationType: document.getElementById("locationType").value,

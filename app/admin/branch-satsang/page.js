@@ -9,8 +9,8 @@ const DAY_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fri
 const CATEGORY_OPTIONS = [
   { value: "regular", label: "Regular Satsang" },
   { value: "main", label: "Main Satsang" },
-  { value: "bal", label: "Bal Samagam" },
-  { value: "mahila", label: "Mahila Samagam" },
+  { value: "bal", label: "Bal Satsang" },
+  { value: "mahila", label: "Mahila Satsang" },
   { value: "ems", label: "EMS" },
 ];
 const SESSION_OPTIONS = [
@@ -314,7 +314,7 @@ export default function BranchSatsangTracker() {
                           <td colSpan={6} style={s.detailCell}>
                             <div style={s.detailGrid}>
                               <div><span style={s.detailKey}>Mobile</span><span style={s.detailVal}>{row.phone}</span></div>
-                              <div><span style={s.detailKey}>Area / City</span><span style={s.detailVal}>{[p.area, p.city].filter(Boolean).join(", ") || "—"}</span></div>
+                              <div><span style={s.detailKey}>City</span><span style={s.detailVal}>{p.city || "—"}</span></div>
                               <div><span style={s.detailKey}>Address</span><span style={s.detailVal}>{p.address || "—"}</span></div>
                               <div><span style={s.detailKey}>Location type</span><span style={s.detailVal}>{p.locationType || "—"}</span></div>
                             </div>
