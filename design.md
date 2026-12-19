@@ -246,3 +246,48 @@ Outputs: `scripts/mock/out/2027-01.json`, `scripts/mock/out/2027-02.json` (ignor
 4. WhatsApp notifications and sector-wise Excel distribution are not implemented.
 5. The existing duty engine (`lib/duty-engine.js`) is unchanged; the new planner is a separate pure module.
 
+
+---
+
+## 15. Feature branch: combined Sandbox workspace
+
+Branch: `feature/duty-sandbox-combined`
+
+### Combined navigation
+
+The Duty Roster sidebar is reduced to four groups:
+
+1. **Plan** — Duty List & Sunday Planner (one screen, two sub-tabs).
+2. **Master Data** — Branches, Satsangs & Pracharaks (sub-tabs: Branches & Satsangs, Pracharaks, Preferences).
+3. **Operations** — Tours & Data Quality (sub-tabs: Data Quality, Unavailable Dates).
+4. **Account** — Back to Admin, Logout.
+
+### Sandbox behaviour
+
+- Data lives in browser `localStorage` (`snm_duty_sandbox_v1`). No live DB reads/writes from the workspace.
+- **Load 10 satsangs / 5 pracharaks** loads a ready demo; **Reset sandbox** returns to the small default.
+- Branches and satsangs are combined in one tab: a branch is shown with its own satsangs, and the Add Satsang form sits in the same screen.
+- Each branch and satsang has a **Local pracharak name** field (with pracharak-master suggestions). When set, local slots show that name; otherwise they show “Local Pracharak”.
+- Pracharak Master has name, contact, sector, languages, max/week, max/month, unavailable dates/ranges, recent outside count.
+- Preferences are stored and shown; generation currently relies on hard limits, language, availability and the Sunday rules.
+
+### Generation
+
+`generateSandboxMonth()` in `lib/duty-sandbox.js`:
+
+1. Takes each branch’s Sunday general/main satsang and runs `generateSundayDutyPlan()` (discourse → local/outside rules, first-before-second, fairness, hard limits).
+2. Runs all other satsangs for the selected month using max-flow, respecting remaining monthly capacity, language, availability and one duty per pracharak per day.
+3. Returns one combined duty list plus the Sunday planner sheet for the same month.
+
+### Local sandbox test
+
+1. Open `/admin/duty` on the feature branch.
+2. Go to **Master Data** → **Branches & Satsangs**, add a branch and its satsangs (or click **Load 10 satsangs / 5 pracharaks**).
+3. Add pracharaks with limits and unavailable dates.
+4. Go to **Plan**, choose Jan 2027 or Feb 2027, click **Generate duty list**.
+5. Check the Duty List and Sunday Planner tabs.
+
+### Tests
+
+`node --test test/duty-sandbox.test.js` covers the 10/5 demo, local-name propagation, complete January generation, growth with master data, quality checks and unavailable dates.
+

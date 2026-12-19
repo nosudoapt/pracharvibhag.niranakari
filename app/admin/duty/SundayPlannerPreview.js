@@ -45,7 +45,10 @@ function shortPlanDate(date) {
 function planCell(c) {
   if (!c || c.kind === "none") return <span style={ps.muted}>—</span>;
   if (c.kind === "discourse") return <span style={ps.pillDiscourse}>Discourse</span>;
-  if (c.kind === "local") return <span style={ps.pillLocal}>Local Pracharak</span>;
+  if (c.kind === "local") {
+    const name = c.pracharakName && c.pracharakName !== "Local Pracharak" ? c.pracharakName : null;
+    return <span style={ps.pillLocal}>{name ? `Local: ${name}` : "Local Pracharak"}</span>;
+  }
   if (c.status === "unfilled") return <span style={ps.pillUnfilled}>Unfilled</span>;
   return <span style={ps.pillOutside}>{c.pracharakName || "Outside"}</span>;
 }

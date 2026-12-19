@@ -73,6 +73,20 @@ test("5-Sunday month pattern: discourse, local, outside, local, outside", () => 
   assert.equal(rows[0].status, STATUS.DISCOURSE);
 });
 
+test("local slot shows the assigned local pracharak name when present", () => {
+  const b = { ...branch("b1"), localPracharakName: "Ramesh Ji" };
+  const plan = generateSundayDutyPlan({
+    year: 2027,
+    month: 1,
+    branches: [b],
+    pracharaks: [],
+    seed: 1,
+  });
+  const locals = plan.assignments.filter((a) => a.kind === KIND.LOCAL);
+  assert.ok(locals.length > 0);
+  assert.ok(locals.every((a) => a.pracharakName === "Ramesh Ji"));
+});
+
 test("local slots never need a pracharak and are never unfilled", () => {
   const plan = generateSundayDutyPlan({
     year: 2027,

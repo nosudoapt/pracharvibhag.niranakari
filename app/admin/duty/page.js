@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import SundayPlannerPreview from "./SundayPlannerPreview";
+import SandboxWorkspace from "./SandboxWorkspace";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -163,46 +163,41 @@ function PracharakSearchSelect({ placeholder, excludeId, onSelect, router }) {
   );
 }
 
+const WORKSPACE_NAV = [
+  { id: "plan", label: "Duty List & Sunday Planner", sub: "Sandbox workspace — masters feed the combined Sunday rules and monthly duty list", icon: "planner" },
+  { id: "masters", label: "Branches, Satsangs & Pracharaks", sub: "Master data — branches + satsangs together, pracharaks, preferences", icon: "branches" },
+  { id: "operations", label: "Tours & Data Quality", sub: "Unavailable dates and data-quality checks for the sandbox", icon: "validate" },
+];
+
+const NAV_GROUP_LABEL = {
+  display: "block", fontSize: "0.66rem", fontWeight: 800, letterSpacing: "0.08em",
+  textTransform: "uppercase", color: "#94A3B8", padding: "10px 14px 4px",
+};
+
 export default function DutyAdmin() {
   const router = useRouter();
-  const [view, setView] = useState("lists");
-  const [sectors, setSectors] = useState([]);
-  const [toast, setToast] = useState(null);
-  const toastTimer = useRef(null);
-
-  const showToast = useCallback((msg, type = "success") => {
-    setToast({ msg, type });
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 4000);
-  }, []);
-
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
-
-  const loadSectors = useCallback(async () => {
-    try {
-      const res = await fetch("/api/duty/sectors");
-      if (res.status === 401) { router.push("/admin/login"); return; }
-      const data = await res.json();
-      setSectors(data.sectors || []);
-    } catch {
-      showToast("Could not load sectors", "error");
-    }
-  }, [router, showToast]);
-
-  useEffect(() => { loadSectors(); }, [loadSectors]);
-
-  const sectorsById = useMemo(() => {
-    const m = {};
-    sectors.forEach((sec) => { m[sec.id] = sec; });
-    return m;
-  }, [sectors]);
+  const [view, setView] = useState("plan");
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/admin/login");
   }
 
-  const current = DUTY_VIEWS.find((v) => v.id === view) || DUTY_VIEWS[0];
+  const current = WORKSPACE_NAV.find((v) => v.id === view) || WORKSPACE_NAV[0];
+
+  const navButton = (item) => (
+    <button
+      key={item.id}
+      type="button"
+      onClick={() => setView(item.id)}
+      title={item.label}
+      className="admin-nav-item"
+      style={{ ...s.navItem, ...(view === item.id ? s.navItemActive : {}) }}
+    >
+      <span style={s.navIcon}>{NAV_ICONS[item.icon]}</span>
+      <span className="nav-label">{item.label}</span>
+    </button>
+  );
 
   return (
     <div className="admin-shell" style={s.shell}>
@@ -212,20 +207,14 @@ export default function DutyAdmin() {
           <span className="side-brand-text" style={s.sideBrandText}>Duty Roster</span>
         </div>
         <nav style={s.nav}>
-          {DUTY_VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => setView(v.id)}
-              title={v.label}
-              className="admin-nav-item"
-              style={{ ...s.navItem, ...(view === v.id ? s.navItemActive : {}) }}
-            >
-              <span style={s.navIcon}>{NAV_ICONS[v.id]}</span>
-              <span className="nav-label">{v.label}</span>
-            </button>
-          ))}
+          <span style={NAV_GROUP_LABEL}>Plan</span>
+          {navButton(WORKSPACE_NAV[0])}
+          <span style={NAV_GROUP_LABEL}>Master Data</span>
+          {navButton(WORKSPACE_NAV[1])}
+          <span style={NAV_GROUP_LABEL}>Operations</span>
+          {navButton(WORKSPACE_NAV[2])}
         </nav>
+        <span style={NAV_GROUP_LABEL}>Account</span>
         <a href="/admin" className="admin-nav-item" style={{ ...s.navItem, textDecoration: "none" }}>
           <span style={s.navIcon}>{IconBack}</span>
           <span className="nav-label">Back to Admin</span>
@@ -245,36 +234,9 @@ export default function DutyAdmin() {
         </header>
 
         <div style={s.wrap}>
-          {view === "lists" && (
-            <DutyLists sectors={sectors} sectorsById={sectorsById} showToast={showToast} router={router} />
-          )}
-          {view === "planner" && (
-            <SundayPlannerPreview router={router} />
-          )}
-          {view === "tours" && (
-            <TourLists showToast={showToast} router={router} />
-          )}
-          {view === "branches" && (
-            <BranchMaster sectors={sectors} sectorsById={sectorsById} showToast={showToast} router={router} />
-          )}
-          {view === "satsangs" && (
-            <SatsangMaster sectors={sectors} sectorsById={sectorsById} showToast={showToast} router={router} />
-          )}
-          {view === "pracharaks" && (
-            <PracharakMaster sectors={sectors} sectorsById={sectorsById} showToast={showToast} router={router} />
-          )}
-          {view === "preferences" && (
-            <PreferencesManager sectors={sectors} sectorsById={sectorsById} showToast={showToast} router={router} />
-          )}
-          {view === "validate" && (
-            <DataQuality showToast={showToast} router={router} />
-          )}
+          <SandboxWorkspace view={view} />
         </div>
       </main>
-
-      {toast && (
-        <div style={toast.type === "error" ? s.toastError : s.toast} role="status">{toast.msg}</div>
-      )}
     </div>
   );
 }
